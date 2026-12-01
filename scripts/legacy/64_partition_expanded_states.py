@@ -2,7 +2,9 @@
 import pandas as pd
 import numpy as np
 
-ROOT = r"F:\Projects\SentinelX\Datasets"
+from pathlib import Path
+
+ROOT = str(Path(__file__).resolve().parents[2] / "Datasets")
 INPUT = os.path.join(ROOT, "sentinelx_expanded_states_v1.csv")
 
 OUTPUTS = {

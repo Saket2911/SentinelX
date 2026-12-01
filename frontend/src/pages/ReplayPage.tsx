@@ -21,7 +21,7 @@ import { decimal, number, timestamp } from "../lib/format";
 import { useApi } from "../hooks/useApi";
 
 const WINDOW = 30;
-const SPEEDS = [1, 2, 4, 8];
+const SPEEDS = [1, 2, 4, 5, 8, 10];
 
 export function ReplayPage() {
   const toast = useToast();
@@ -365,6 +365,9 @@ export function ReplayPage() {
                 </button>
                 <button type="button" className="btn ghost icon" title="Next state" onClick={() => { setPlaying(false); setStep((value) => Math.min(maxStep, value + 1)); }}>
                   →
+                </button>
+                <button type="button" className="btn ghost icon" title="Fast forward 30 states" onClick={() => setStep((value) => Math.min(maxStep, value + 30))}>
+                  »
                 </button>
                 <button type="button" className="btn ghost icon" title="Last state" onClick={() => { setPlaying(false); setStep(maxStep); }}>
                   ⏭

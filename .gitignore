@@ -42,6 +42,9 @@ Thumbs.db
 # Application runtime state (analyst workflow, uploads, generated reports)
 var/
 
+# Local repository-audit records (inventory dumps and quarantine ledgers)
+reports/audit-history/
+
 # Frontend dependencies and build output
 node_modules/
 frontend/dist/

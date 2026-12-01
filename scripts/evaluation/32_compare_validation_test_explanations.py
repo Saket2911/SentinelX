@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import json
 import numpy as np
@@ -5,11 +6,12 @@ import pandas as pd
 import torch
 import torch.nn as nn
 
-ROOT = Path("/mnt/f/Projects/SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 MODEL_DIR = ROOT / "Models/lstm_world_model_v3_gpu_run2"
 EXPLAIN_DIR = MODEL_DIR / "explainable_triage_v2"
-OUT = MODEL_DIR / "explanation_validation_v1"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUT = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "explanation_validation_v1"
 
 BATCH_SIZE = 256
 

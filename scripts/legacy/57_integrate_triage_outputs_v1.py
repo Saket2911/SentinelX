@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 
-ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "Models/lstm_world_model_v3_gpu_run2"
 
 TRIAGE_DIR = MODEL / "triage_engine_v1"

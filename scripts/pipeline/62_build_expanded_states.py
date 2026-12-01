@@ -6,7 +6,7 @@ import pandas as pd
 # CONFIGURATION
 # ============================================================
 
-PROJECT_DIR = Path(r"F:\Projects\SentinelX")
+PROJECT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_DIR / "Datasets"
 
 INPUT_FILE = DATA_DIR / "sentinelx_expanded_chronological_v1.csv"

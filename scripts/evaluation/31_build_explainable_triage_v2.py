@@ -1,13 +1,15 @@
+import os
 from pathlib import Path
 import json
 import numpy as np
 import pandas as pd
 
-ROOT = Path("/mnt/f/Projects/SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 MODEL = ROOT / "Models/lstm_world_model_v3_gpu_run2"
 REPLAY = MODEL / "historical_replay_v1"
-OUT = MODEL / "explainable_triage_v2"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUT = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL / "explainable_triage_v2"
 
 TOP_K = 5
 HISTORY_WINDOW = 5

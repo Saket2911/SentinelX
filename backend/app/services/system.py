@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 import shutil
 from pathlib import Path
 from typing import Any
@@ -14,7 +13,12 @@ VERSION = "4.0.0"
 
 
 def _torch_available() -> bool:
-    return importlib.util.find_spec("torch") is not None
+    """True only when torch actually imports (a present but blocked DLL is not usable)."""
+
+    from .inference import probe_module
+
+    available, _ = probe_module("torch")
+    return available
 
 
 def health(settings: Settings, store: ArtifactStore, uptime_seconds: float) -> dict[str, Any]:
@@ -52,7 +56,7 @@ def health(settings: Settings, store: ArtifactStore, uptime_seconds: float) -> d
         "torch",
         "PyTorch runtime",
         "ok" if _torch_available() else "warning",
-        "torch importable." if _torch_available() else "torch is not installed in this environment.",
+        "torch importable." if _torch_available() else "torch is not importable in this environment.",
     )
     try:
         settings.var_dir.mkdir(parents=True, exist_ok=True)

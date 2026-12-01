@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path("/mnt/f/Projects/SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 MODEL = ROOT / "Models/lstm_world_model_v3_gpu_run2"
 REPLAY = MODEL / "historical_replay_v1"

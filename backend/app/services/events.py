@@ -479,12 +479,16 @@ def timeline(store: ArtifactStore, database: Database, run_id: str, include_top:
     phases: list[dict[str, Any]] = []
     current_label: str | None = None
     start_row: dict[str, Any] | None = None
+    start_position = 0
     for position in range(len(frame)):
         label = str(frame["label"].iloc[position])
         if label != current_label:
             if current_label is not None and start_row is not None:
-                phases.append(_phase(start_row, frame, position - 1, current_label))
+                phases.append(
+                    _phase(start_row, frame, start_position, position - 1, current_label)
+                )
             current_label = label
+            start_position = position
             start_row = {
                 "step": int(frame["step"].iloc[position]),
                 "timestamp": frame["timestamp"].iloc[position],
@@ -492,7 +496,7 @@ def timeline(store: ArtifactStore, database: Database, run_id: str, include_top:
             if start_row["timestamp"] is not None and hasattr(start_row["timestamp"], "isoformat"):
                 start_row["timestamp"] = start_row["timestamp"].isoformat()
     if current_label is not None and start_row is not None:
-        phases.append(_phase(start_row, frame, len(frame) - 1, current_label))
+        phases.append(_phase(start_row, frame, start_position, len(frame) - 1, current_label))
     phases = [phase for phase in phases if phase["observations"] >= 1][:200]
 
     events, context = _candidate_rows(store, run_id, include_top, 25)
@@ -527,7 +531,13 @@ def timeline(store: ArtifactStore, database: Database, run_id: str, include_top:
     }
 
 
-def _phase(start_row: dict[str, Any], frame: pd.DataFrame, end_position: int, label: str) -> dict[str, Any]:
+def _phase(
+    start_row: dict[str, Any],
+    frame: pd.DataFrame,
+    start_position: int,
+    end_position: int,
+    label: str,
+) -> dict[str, Any]:
     end_timestamp = frame["timestamp"].iloc[end_position]
     return {
         "start_step": start_row["step"],
@@ -535,9 +545,8 @@ def _phase(start_row: dict[str, Any], frame: pd.DataFrame, end_position: int, la
         "start_timestamp": start_row["timestamp"],
         "end_timestamp": end_timestamp.isoformat() if hasattr(end_timestamp, "isoformat") else None,
         "label": label,
-        "observations": int(
-            (frame["label"].iloc[: end_position + 1].astype(str) == label).sum()
-        ),
+        # Length of this contiguous run, not a cumulative count of the label.
+        "observations": int(end_position - start_position + 1),
     }
 
 

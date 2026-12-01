@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(r"F:\Projects\SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 ZIP_PATH = ROOT / "Datasets" / "archive.zip"
 
 CAPTURES = [

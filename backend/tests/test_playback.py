@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import pandas as pd
 from fastapi.testclient import TestClient
 
-from app.services.playback import reset_cache
+from app.services.playback import _value, reset_cache
 
 
 def test_meta_describes_replay_timeline(client: TestClient) -> None:
@@ -163,3 +164,16 @@ def test_playback_reports_unavailable_without_artifacts(empty_client: TestClient
     payload = response.json()
     assert payload["error"] == "artifact_unavailable"
     assert payload["detail"]
+
+
+def test_replay_residual_accepts_recorded_column_suffix() -> None:
+    """The recorded replay table writes "Prediction MAE (model space)"."""
+
+    row = pd.Series({"Prediction MAE (model space)": 1.9531})
+    value = _value(
+        row,
+        "Prediction MAE",
+        "Mean Absolute Error",
+        "Prediction MAE (model space)",
+    )
+    assert value == 1.9531

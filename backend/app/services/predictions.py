@@ -111,7 +111,7 @@ def summary(store: ArtifactStore, run_id: str) -> dict[str, Any]:
                     "id": "improvement",
                     "label": "MAE improvement vs persistence",
                     "value": improvement.get("mae"),
-                    "display": f"{improvement.get('mae'):.2f}%" if isinstance(improvement.get("mae"), (int, float)) else "n/a",
+                    "display": f"{improvement.get('mae'):.2f}" if isinstance(improvement.get("mae"), (int, float)) else "n/a",
                     "unit": "%",
                     "status": "good" if isinstance(improvement.get("mae"), (int, float)) and improvement["mae"] > 0 else "warning",
                     "detail": "Positive values mean the LSTM predicted better than repeating the last state.",

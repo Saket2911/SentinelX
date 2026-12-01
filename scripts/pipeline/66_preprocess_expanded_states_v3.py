@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
-ROOT = r"F:\Projects\SentinelX\Datasets"
+from pathlib import Path
+
+ROOT = str(Path(__file__).resolve().parents[2] / "Datasets")
 
 FILES = {
     "train": os.path.join(ROOT, "sentinelx_expanded_train_v1.csv"),
@@ -56,8 +58,12 @@ for path in FILES.values():
     if not os.path.exists(path):
         raise FileNotFoundError(f"Input missing: {path}")
 
+if not os.path.isfile(FEATURES_PATH):
+    raise FileNotFoundError(
+        f"Required feature contract missing: {FEATURES_PATH}"
+    )
+
 for path in [
-    FEATURES_PATH,
     *OUTPUTS.values(),
     IMPUTER_PATH,
     SCALER_PATH,

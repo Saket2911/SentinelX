@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings
 from .db import Database
@@ -20,6 +21,27 @@ from .services.system import VERSION
 
 
 LOGGER = logging.getLogger("sentinelx.api")
+
+
+class SPAStaticFiles(StaticFiles):
+    """Static files with a single-page-app fallback.
+
+    Client-side routes such as ``/replay`` are not files on disk, so a deep
+    link or a browser refresh would otherwise return 404. Unknown non-API
+    paths without a file suffix return ``index.html``; missing API routes and
+    missing assets keep their real 404.
+    """
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code != 404:
+                raise
+            relative = path.replace("\\", "/").lstrip("/")
+            if relative.split("/", 1)[0] == "api" or Path(relative).suffix:
+                raise
+            return await super().get_response("index.html", scope)
 
 
 def configure_logging(level: str) -> None:
@@ -106,7 +128,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     dist = settings.root / "frontend" / "dist"
     if dist.is_dir():
-        app.mount("/", StaticFiles(directory=str(dist), html=True), name="frontend")
+        app.mount("/", SPAStaticFiles(directory=str(dist), html=True), name="frontend")
         LOGGER.info("Serving built frontend from %s", dist)
 
     return app

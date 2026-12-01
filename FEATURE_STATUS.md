@@ -9,14 +9,14 @@ checkout · **Planned** = not implemented and not claimed.
 | Feature | Status | Notes |
 | --- | --- | --- |
 | SOC dashboard | Implemented | Posture, metrics, residual activity, model health, dataset readiness, recent candidates, limits |
-| Network monitoring | Conditional | State-plane metrics with a replay table; protocol/port panel needs the raw flow CSV |
-| Network state playback | Conditional | Play/pause/reset, first/previous/next/last, timeline slider, speed, step and timestamp, per-state contributors and full 209-feature table; needs `replay_arrays.npz` + `sentinelx_test_X_seq10_v3.npy` |
-| Feature explorer | Conditional | Feature picker, actual vs predicted, signed/absolute residuals, largest errors, contributor ranking; needs the replay arrays |
+| Network monitoring | Implemented | State-plane metrics, protocol/port panel and activity series from the local captures and state artifacts |
+| Network state playback | Implemented | Play/pause, 1x-10x speed with fast forward, first/previous/next/last, timeline slider, step and timestamp, per-state contributors and full 209-feature table; `replay_arrays.npz` + `sentinelx_test_X_seq10_v3.npy` present locally (git-ignored), verified via `/api/replay/*` |
+| Feature explorer | Implemented | Feature picker, actual vs predicted, signed/absolute residuals, largest errors, contributor ranking; replay arrays present locally (git-ignored) |
 | Predictive intelligence | Implemented | Recorded metrics, multi-step table, calibration; actual-vs-predicted needs the replay table |
-| Threat triage | Conditional | Threshold candidates need a replay/triage CSV; empty state explains the frozen-threshold recall caveat |
+| Threat triage | Implemented | Threshold candidates from the replay/triage CSV, which is present locally; the frozen-threshold recall caveat is still shown |
 | Analyst workflow | Implemented | Status, assignee, notes, append-only history in SQLite |
-| Attack timeline | Conditional | Label phases and 5-min residual buckets from the replay table |
-| Explainability centre | Conditional | Method/global/temporal need SHAP summary + CSVs; local view needs `shap_values.npz` |
+| Attack timeline | Implemented | Label phases and 5-min residual buckets from the replay table, which is present locally (git-ignored) |
+| Explainability centre | Implemented | Method/global/temporal from the SHAP summary + CSVs, local view from `shap_values.npz`; `/api/explainability` reports available with the artifacts present |
 | Research workflow coverage | Implemented | Overview→SOC Dashboard, Historical Replay→Network State Playback, Threat Triage→Threat Triage, Feature Explorer→Feature Explorer, SHAP→Explainability, Model & Dataset→Models/Datasets |
 | Model management | Implemented | Registry, integrity checks, comparison, guarded activation; activation requires a checkpoint |
 | Dataset management | Implemented | Artifact checklist, label coverage, upload + validation against the feature contract |
@@ -30,6 +30,7 @@ checkout · **Planned** = not implemented and not claimed.
 | Feature | Status | Notes |
 | --- | --- | --- |
 | LSTM world model (V3) | Implemented | Unchanged architecture; 209/128/1/0.2, sequence 10 |
+| V3 sequence generation | Implemented | `scripts/pipeline/68_generate_lstm_sequences_v3.py` rebuilds all six `*_seq10_v3.npy` arrays and the three metadata CSVs; verified bit-for-bit against the existing artifacts |
 | One-step forecasting | Conditional | Needs checkpoint + preprocessing artifacts at runtime |
 | Recursive multi-step evaluation | Implemented | `forecast_metrics.multi_step_*`, plus recorded report parsing |
 | Persistence baseline | Implemented | NumPy baseline + recorded numbers surfaced in the UI |

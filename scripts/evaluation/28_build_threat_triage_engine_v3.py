@@ -1,8 +1,9 @@
 import json
 import pandas as pd
+import os
 from pathlib import Path
 
-ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / "Models/lstm_world_model_v3_gpu_run2"
 
 VALIDATION_INPUT = (
@@ -12,7 +13,8 @@ TEST_INPUT = (
     MODEL_DIR / "test_anomaly_evaluation/test_anomaly_scores.csv"
 )
 
-OUTPUT_DIR = MODEL_DIR / "triage_engine_v1"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUTPUT_DIR = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "triage_engine_v1"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Frozen threshold: validation benign 99th percentile.

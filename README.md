@@ -23,7 +23,7 @@ CIC-IDS-2018 flow CSVs
         │  frozen preprocessing: training medians → signed log1p → StandardScaler
         ▼
 10-state sequences (segment-safe, no cross-segment windows)
-        │
+        │  scripts/pipeline/68_generate_lstm_sequences_v3.py
         ▼
 LSTM World Model  P(S(t+1) | S(t), S(t-1), … S(t-9))
         │
@@ -57,6 +57,8 @@ scripts/pipeline|training|evaluation|diagnostics|legacy   research pipeline
 tests/                      Python tests for streaming, SHAP artifacts, metrics
 Models/                     model runs, recorded summaries and reports
 reports/                    evaluation and analyst-facing research reports
+reports/audit-history/      local (git-ignored) inventory + quarantine audit records
+docs/                       maintenance notes and repository procedures
 SENTINELX_FINAL_IMPLEMENTATION_REPORT.md final implementation summary
 VERIFICATION_REPORT.md      what was executed, with results and gaps
 FEATURE_STATUS.md           implemented / partial / planned checklist
@@ -97,12 +99,23 @@ cd backend && ../.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 
 # console: http://127.0.0.1:8000/
 ```
 
-### 3.3 Research pipeline (unchanged)
+### 3.3 Research pipeline
 
 ```bash
 python -m pip install -r requirements.txt      # model training and SHAP research dependencies
 PYTHONPATH=src python -m pytest tests          # metrics and streaming tests
+
+# regenerate the V3 sequence arrays from the preprocessed network states
+python scripts/pipeline/68_generate_lstm_sequences_v3.py --output-dir Datasets
 ```
+
+The ML scripts need `torch`, `scikit-learn`, `joblib` and `shap`. On this
+workstation Windows Application Control blocks PyTorch's compiled extension
+(`WinError 4551`), so training, evaluation and SHAP run in the WSL virtualenv
+described in `docs/FINAL_VERIFICATION_2026-12-01.md`; the API and tests run in
+the Windows `.venv`. Scripts that write recorded evidence accept
+`SENTINELX_OUTPUT_DIR`, so a re-run can be compared in a scratch directory
+instead of overwriting `Models/…`.
 
 ## 4. Configuration
 
@@ -198,9 +211,10 @@ Runs are never blended.
 - `experiments/run_experiment.py` — CLI that refuses to run without the real
   sequence arrays and never overwrites an existing checkpoint.
 
-Measured numbers for new variants are intentionally absent: this environment has
-no `Datasets/` arrays and no GPU, so the harness is delivered ready to run rather
-than reported with fabricated results.
+Measured numbers for new variants are intentionally absent: the harness is
+delivered ready to run, and no experiment result is reported that was not
+actually produced. The V3 arrays, checkpoint and evaluation artifacts are present
+locally (git-ignored) and were verified in this branch.
 
 ## 8. Testing
 
@@ -209,7 +223,7 @@ than reported with fabricated results.
 .venv/bin/python -m pytest                 # research package tests
 
 # backend API + services
-cd backend && ../.venv/bin/python -m pytest   # 24 tests
+cd backend && ../.venv/bin/python -m pytest   # 60 tests
 
 # frontend type-check + production build
 cd frontend && npm run build
@@ -230,7 +244,13 @@ end-to-end scripts (they execute at import and need `Datasets/` plus
 - Residual triage is a heuristic with poor measured recall; dataset labels are
   reference annotations.
 - MITRE ATT&CK mappings are contextual candidates for dataset labels, not
-  per-observation classifications.
+  per-observation classifications; labels that cannot be evidenced (for example
+  `Bot`) stay explicitly unmapped.
+- On this workstation Windows Application Control blocks PyTorch
+  (`WinError 4551`), so ML scripts run in the WSL venv while the API reports
+  `torch_available: false` with that reason.
+- CUDA is unavailable here (driver 457.49 exposes CUDA 11.1); inference and
+  evaluation were executed on CPU.
 - Retired V1/V2 implementation files were removed from the working tree after
 dependency review; their historical commits remain available in Git.
 
@@ -240,3 +260,7 @@ dependency review; their historical commits remain available in Git.
 - `VERIFICATION_REPORT.md` — commands executed and their exact results/gaps
 - `FEATURE_STATUS.md` — implemented / partial / planned checklist
 - `reports/` — research evaluation reports retained from the original pipeline
+- `docs/` — maintenance notes
+  - `docs/FINAL_VERIFICATION_2026-12-01.md` — environment, reproduction results,
+    defects fixed and remaining blockers
+  - `docs/REPOSITORY_CLEANUP_2026-12-01.md` — repository cleanup record

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -8,10 +9,11 @@ import torch
 import torch.nn as nn
 
 
-ROOT = Path("/mnt/f/Projects/SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 MODEL_DIR = ROOT / "Models/lstm_world_model_v3_gpu_run2"
-OUT = MODEL_DIR / "shap_explainability_v3"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUT = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "shap_explainability_v3"
 OUT.mkdir(parents=True, exist_ok=True)
 
 CHECKPOINT = MODEL_DIR / "best_model.pt"

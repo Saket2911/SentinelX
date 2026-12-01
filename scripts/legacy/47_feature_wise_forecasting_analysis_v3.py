@@ -11,7 +11,7 @@ import torch.nn as nn
 # 1. CONFIGURATION
 # ============================================================
 
-ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "Datasets"
 MODEL_DIR = ROOT / "Models" / "lstm_world_model_v3_gpu_run2"
 

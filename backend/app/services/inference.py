@@ -8,6 +8,8 @@ returning placeholder predictions.
 
 from __future__ import annotations
 
+import functools
+import importlib
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,15 +21,31 @@ REQUIRED_FEATURES = 209
 REQUIRED_SEQUENCE = 10
 
 
+@functools.lru_cache(maxsize=None)
+def probe_module(module: str) -> tuple[bool, str | None]:
+    """Import a runtime dependency and report why it failed.
+
+    ``importlib.util.find_spec`` only proves a package is on disk. A compiled
+    extension can still fail at load time (for example an Application Control
+    policy blocking ``torch``'s ``_C`` DLL on Windows), so the import itself is
+    the only reliable availability test.
+    """
+
+    try:
+        importlib.import_module(module)
+    except Exception as exc:  # noqa: BLE001 - any import-time failure counts
+        return False, f"{type(exc).__name__}: {exc}"
+    return True, None
+
+
 def runtime_status(settings: Settings, store: ArtifactStore, run_id: str) -> dict[str, Any]:
     run = store.run(run_id)
     if run is None:
         raise KeyError(run_id)
-    import importlib.util
 
-    torch_available = importlib.util.find_spec("torch") is not None
-    sklearn_available = importlib.util.find_spec("sklearn") is not None
-    joblib_available = importlib.util.find_spec("joblib") is not None
+    torch_available, torch_error = probe_module("torch")
+    sklearn_available, _ = probe_module("sklearn")
+    joblib_available, _ = probe_module("joblib")
     preprocessing = {
         "features": (settings.datasets_dir / "sentinelx_model_features_v3.json").is_file(),
         "medians": (settings.datasets_dir / "sentinelx_train_medians_v3.npz").is_file(),
@@ -38,7 +56,10 @@ def runtime_status(settings: Settings, store: ArtifactStore, run_id: str) -> dic
     if checkpoint is None:
         reasons.append("No .pt checkpoint is present for this run in this checkout.")
     if not torch_available:
-        reasons.append("PyTorch is not installed in this runtime.")
+        reasons.append(
+            "PyTorch is not importable in this runtime"
+            + (f" ({torch_error})." if torch_error else ".")
+        )
     if not all(preprocessing.values()):
         missing = [name for name, present in preprocessing.items() if not present]
         reasons.append(

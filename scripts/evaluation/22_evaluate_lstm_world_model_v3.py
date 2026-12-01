@@ -1,6 +1,7 @@
 
 import json
 import time
+import os
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,7 @@ import torch.nn as nn
 # PATHS AND CONFIGURATION
 # ============================================================
 
-ROOT = Path(r"F:\Projects\SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 
 DATA_DIR = ROOT / "Datasets"
 
@@ -25,7 +26,8 @@ X_PATH = DATA_DIR / "sentinelx_test_X_seq10_v3.npy"
 Y_PATH = DATA_DIR / "sentinelx_test_y_seq10_v3.npy"
 METADATA_PATH = DATA_DIR / "sentinelx_test_metadata_seq10_v3.csv"
 
-OUTPUT_DIR = MODEL_DIR / "test_evaluation"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUTPUT_DIR = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "test_evaluation"
 
 BATCH_SIZE = 4096
 HUBER_DELTA = 1.0

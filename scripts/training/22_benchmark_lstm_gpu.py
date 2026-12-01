@@ -12,7 +12,7 @@ import torch.nn as nn
 # Does NOT train or save the model
 # ============================================================
 
-ROOT = Path(r"F:\Projects\SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 
 TRAIN_X = DATA / "sentinelx_train_X_seq10_v3.npy"

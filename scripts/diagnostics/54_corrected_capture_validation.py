@@ -2,7 +2,7 @@
 from zipfile import ZipFile
 import pandas as pd
 
-ROOT = Path(r"F:\Projects\SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = ROOT / "Datasets" / "archive.zip"
 OUT = ROOT / "Datasets" / "diagnostics" / "corrected_capture_validation_v1"
 

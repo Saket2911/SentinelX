@@ -3,12 +3,14 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
+import os
 from pathlib import Path
 
-ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 MODEL_DIR = ROOT / "Models/lstm_world_model_v3_gpu_run2"
-OUTPUT = MODEL_DIR / "historical_replay_v1"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUTPUT = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "historical_replay_v1"
 
 CHECKPOINT = MODEL_DIR / "best_model.pt"
 

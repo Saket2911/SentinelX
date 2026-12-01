@@ -1,0 +1,5 @@
+backend:   python -m uvicorn app.main:app --reload --port 8000 
+frontend:  npm run dev
+console:   http://localhost:5173   (API also serves frontend/dist at http://127.0.0.1:8000/ once built)
+tests:     cd backend && ..\.venv\Scripts\python.exe -m pytest tests
+ml:        WSL only (Windows Application Control blocks torch) - see docs/FINAL_VERIFICATION_2026-12-01.md

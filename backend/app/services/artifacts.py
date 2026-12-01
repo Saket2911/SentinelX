@@ -155,7 +155,7 @@ DATASET_ARTIFACTS: tuple[tuple[str, str, str], ...] = (
     ("train_sequences", "Training sequence arrays", "sentinelx_train_X_seq10_v3.npy"),
     ("validation_sequences", "Validation sequence arrays", "sentinelx_validation_X_seq10_v3.npy"),
     ("test_sequences", "Test sequence arrays", "sentinelx_test_X_seq10_v3.npy"),
-    ("multiday_states", "Expanded network states", "sentinelx_expanded_states_v3.csv"),
+    ("multiday_states", "Expanded network states", "sentinelx_expanded_states_v1.csv"),
 )
 
 

@@ -111,19 +111,19 @@ explorer in the console.
 | Item | Evidence |
 | --- | --- |
 | Per-state replay API | `GET /api/replay/meta`, `/state`, `/series`, `/contributors` serve `replay_arrays.npz` + `sentinelx_test_X_seq10_v3.npy` with availability blocks when absent |
-| Playback page | `/replay`: play/pause, first/previous/next/last, reset, timeline slider, speed 1–8×, step counter, timestamp, segment, capture day, reference label, residual and threshold; charts update per state |
+| Playback page | `/replay`: play/pause, first/previous/next/last, reset, timeline slider, fast forward, speed 1–10×, step counter, timestamp, segment, capture day, reference label, residual and threshold; charts update per state |
 | Feature explorer | `/explorer`: feature picker, window navigation, MAE/median/max cards, actual-vs-predicted, signed/absolute residuals, scatter, largest-error table linking into playback, contributor ranking |
 | Design system | Tokens re-based on the specified navy/charcoal palette; grouped sidebar, compact header with dataset mode, active model, review-candidate count and API health |
 | Preserved pages | Dashboard, Network, Predictions, Threats, Timeline, Explainability, Models, Datasets, Reports, Settings all remain routed and unchanged in capability |
 | Backend tests | `cd backend && ../.venv/bin/python -m pytest` → **35 passed** (8 new playback tests) |
 | Frontend | `npx tsc --noEmit` clean; `npm run build` succeeds; `/`, `/replay`, `/explorer`, `/network`, `/predictions` return 200 through the preview host |
 
-Playback could not be exercised with real values in this checkout: the arrays and
-frozen test sequences are git-ignored and absent. The API returns
-`availability.available = false` with the exact required artifact paths, and the
-page states that nothing is simulated. Regenerate with
-`python scripts/evaluation/29_generate_historical_replay_v3.py` where the
-checkpoint and dataset exist. The browser was not opened for interaction or
+The frozen test sequences and replay arrays are git-ignored, but they are present in
+this checkout (2.5 GB under `Datasets/`). `GET /api/replay/meta` therefore returns
+`availability.available = true` with 31,406 states across 2 segments, and
+`/api/replay/state`, `/api/replay/series` and `/api/replay/contributors` serve real
+values. Playback was verified through the API, the backend test suite and the frontend
+build; the browser was not opened for interactive or visual review of these pages.
 visual review of the upgraded pages; only the build and HTTP routes were checked.
 
 ## 6. Reproduction
@@ -141,3 +141,13 @@ cd backend && ../.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 
 # or split development run
 cd frontend && npm run dev        # proxies /api to 127.0.0.1:8000
 ```
+
+## Final end-to-end verification (2026-12-01)
+
+The ML stack was completed in an isolated WSL virtualenv because Windows
+Application Control blocks PyTorch's compiled extension (`WinError 4551`).
+The V3 checkpoint loads, representative inference is finite and correct, the
+evaluation, replay, triage and SHAP scripts reproduced their recorded artifacts
+(bit-identical CSVs in almost every case), the backend suite is 60 tests, and the
+console was exercised in a browser. See `docs/FINAL_VERIFICATION_2026-12-01.md`
+for the commands, results, fixed defects and remaining environment blockers.

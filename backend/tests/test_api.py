@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 import pandas as pd
+import pytest
 from fastapi.testclient import TestClient
 
+from app.config import Settings
+from app.main import create_app
 from app.services.artifacts import ArtifactStore
 from app.services.network import overview as network_overview
 from app.services.replay import load_replay
@@ -157,6 +161,9 @@ def test_timeline_phases_and_buckets(client: TestClient) -> None:
     assert body["buckets"]
     assert body["phases"]
     assert {phase["label"] for phase in body["phases"]} == {"Benign", "Bot"}
+    for phase in body["phases"]:
+        # observations describe this run only, never a cumulative label count
+        assert phase["observations"] == phase["end_step"] - phase["start_step"] + 1
     assert any("not reconstructed attack stages" in limitation for limitation in body["limitations"])
 
 
@@ -301,3 +308,40 @@ def test_system_status_lists_artifacts(client: TestClient) -> None:
     replay = next(artifact for artifact in body["artifacts"] if artifact["key"] == "explainable_triage")
     assert replay["present"] is True
     assert body["runtime"]["artifacts_present"] > 0
+
+
+def test_spa_deep_links_serve_shell_and_api_404s(tmp_path: Path) -> None:
+    """Client-side routes must survive a refresh; unknown API paths must not."""
+
+    dist = tmp_path / "frontend" / "dist"
+    dist.mkdir(parents=True)
+    (dist / "index.html").write_text(
+        '<!doctype html><html><body><div id="root"></div></body></html>',
+        encoding="utf-8",
+    )
+    (tmp_path / "Models").mkdir()
+    settings = Settings(
+        root=tmp_path,
+        models_dir=tmp_path / "Models",
+        reports_dir=tmp_path / "reports",
+        datasets_dir=tmp_path / "Datasets",
+        var_dir=tmp_path / "var",
+        default_run_id=RUN_ID,
+        api_key=None,
+        log_level="WARNING",
+        cors_origins=(),
+        max_upload_mb=2,
+        default_page_size=25,
+    )
+    spa = TestClient(create_app(settings))
+
+    deep_link = spa.get("/replay")
+    assert deep_link.status_code == 200
+    assert 'id="root"' in deep_link.text
+
+    missing_api = spa.get("/api/not-a-real-route")
+    assert missing_api.status_code == 404
+    assert missing_api.headers["content-type"].startswith("application/json")
+
+    missing_asset = spa.get("/assets/not-a-real-file.js")
+    assert missing_asset.status_code == 404

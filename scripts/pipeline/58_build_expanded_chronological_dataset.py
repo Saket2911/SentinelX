@@ -7,7 +7,7 @@ import sys
 
 import pandas as pd
 
-BASE = Path(r"F:\Projects\SentinelX\Datasets")
+BASE = Path(__file__).resolve().parents[2] / "Datasets"
 ZIP_PATH = BASE / "archive.zip"
 
 OUTPUT = BASE / "sentinelx_expanded_chronological_v1.csv"

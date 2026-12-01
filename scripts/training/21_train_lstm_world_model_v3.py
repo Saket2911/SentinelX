@@ -15,7 +15,7 @@ import torch.nn as nn
 # GPU-OPTIMIZED CHUNK TRAINING
 # ============================================================
 
-ROOT = Path(r"F:\Projects\SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Datasets"
 
 # New directory: preserve the previous training run.

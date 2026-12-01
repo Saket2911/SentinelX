@@ -1,5 +1,6 @@
 import json
 import time
+import os
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,7 @@ import torch.nn as nn
 # CONFIGURATION
 # ============================================================
 
-ROOT = Path("/mnt/f/Projects/SentinelX")
+ROOT = Path(__file__).resolve().parents[2]
 
 DATA_DIR = ROOT / "Datasets"
 MODEL_DIR = ROOT / "Models" / "lstm_world_model_v3_gpu_run2"
@@ -23,7 +24,8 @@ X_PATH = DATA_DIR / "sentinelx_test_X_seq10_v3.npy"
 Y_PATH = DATA_DIR / "sentinelx_test_y_seq10_v3.npy"
 METADATA_PATH = DATA_DIR / "sentinelx_test_metadata_seq10_v3.csv"
 
-OUTPUT_DIR = MODEL_DIR / "test_anomaly_evaluation"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUTPUT_DIR = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "test_anomaly_evaluation"
 
 # Frozen from benign validation data. DO NOT recalibrate on test.
 ANOMALY_THRESHOLD = 1.88139677

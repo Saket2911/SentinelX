@@ -7,6 +7,7 @@ import pytest
 
 from app.services.anomaly import Calibration
 from app.services.datasets import analyse_file
+from app.services.inference import probe_module
 from app.services.replay import resolve_columns
 from app.services.research_text import (
     parse_feature_analysis_report,
@@ -142,3 +143,17 @@ def test_dataset_analysis_flags_missing_contract(tmp_path: Path) -> None:
     assert with_contract["valid"] is True
     assert with_contract["missing_features"] == 0
     assert with_contract["row_count"] == 2
+
+
+def test_probe_module_reports_import_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A package present on disk that cannot be imported must report unavailable."""
+
+    def blocked(module: str):
+        raise OSError("[WinError 4551] An Application Control policy has blocked this file.")
+
+    probe_module.cache_clear()
+    monkeypatch.setattr("app.services.inference.importlib.import_module", blocked)
+    available, error = probe_module("torch")
+    assert available is False
+    assert error is not None and "4551" in error
+    probe_module.cache_clear()

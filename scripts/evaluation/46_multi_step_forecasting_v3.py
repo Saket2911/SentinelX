@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import time
 
@@ -11,7 +12,7 @@ import torch.nn as nn
 # 1. Configuration
 # ============================================================
 
-ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "Datasets"
 MODEL_DIR = ROOT / "Models" / "lstm_world_model_v3_gpu_run2"
 
@@ -21,7 +22,8 @@ X_PATH = DATA_DIR / "sentinelx_test_X_seq10_v3.npy"
 Y_PATH = DATA_DIR / "sentinelx_test_y_seq10_v3.npy"
 METADATA_PATH = DATA_DIR / "sentinelx_test_metadata_seq10_v3.csv"
 
-OUTPUT_DIR = MODEL_DIR / "multi_step_forecasting_v3_fixed"
+_OUTPUT_OVERRIDE = os.environ.get("SENTINELX_OUTPUT_DIR")
+OUTPUT_DIR = Path(_OUTPUT_OVERRIDE) if _OUTPUT_OVERRIDE else MODEL_DIR / "multi_step_forecasting_v3_fixed"
 OUTPUT_CSV = OUTPUT_DIR / "multi_step_metrics.csv"
 OUTPUT_REPORT = OUTPUT_DIR / "multi_step_forecasting_report.txt"
 
@@ -125,6 +127,12 @@ bad_edge_prefix = np.concatenate([
     np.cumsum(bad_edges, dtype=np.int64)
 ])
 
+total_origins = n - max_horizon + 1
+
+if total_origins <= 0:
+    raise ValueError("Not enough test sequences for forecasting.")
+
+
 valid_origins = {}
 
 print("\nValid forecast origins:")
@@ -145,11 +153,6 @@ for horizon in HORIZONS:
         f"{int(common_valid.sum()):,} / "
         f"{total_origins:,} common origins"
     )
-
-total_origins = n - max_horizon + 1
-
-if total_origins <= 0:
-    raise ValueError("Not enough test sequences for forecasting.")
 
 
 # ============================================================
@@ -433,10 +436,9 @@ report = [
     "The trained V3 LSTM predicts the next network state.",
     "Each predicted state is recursively fed into the next input.",
     "The persistence baseline repeats the last observed input state.",
-    "A common cohort of forecast origins is used across horizons.",
-"A common cohort of forecast origins is used across horizons.",
-"Only same-segment, exactly one-second-spaced target sequences",
-    "are included for each forecast horizon.",
+    f"A common cohort of {total_origins:,} forecast starting origins is used across all horizons.",
+    "Paths crossing a segment boundary or timestamp gap are excluded at each horizon.",
+    "Valid_Origins reports the remaining evaluated observations for each horizon and label.",
     "Results are reported overall and by actual future target label.",
     "",
     "LIMITATIONS",

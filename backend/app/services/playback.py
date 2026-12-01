@@ -381,7 +381,16 @@ def state(
     requested = [name for name in requested if name in bundle.feature_names][:24]
 
     payload = [entry for entry in (_feature_payload(bundle, position, name) for name in requested) if entry]
-    residual = _number(_value(bundle.frame.iloc[position], "Prediction MAE", "Mean Absolute Error"))
+    # The recorded replay table writes this column as "Prediction MAE (model
+    # space)"; accept the suffixed spelling as well as the bare one.
+    residual = _number(
+        _value(
+            bundle.frame.iloc[position],
+            "Prediction MAE",
+            "Mean Absolute Error",
+            "Prediction MAE (model space)",
+        )
+    )
     calibration = calibration_for(store, run_id)
 
     return {
