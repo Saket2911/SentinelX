@@ -41,9 +41,9 @@ SentinelX API (FastAPI)  →  SOC console (React + TypeScript)
                     └── analyst workflow: status, assignee, notes, audit trail
 ```
 
-The application surface is split into a structured HTTP API and a single-page
-console. The original Streamlit dashboard (`sentinelx_dashboard.py`) is preserved
-unmodified as the research reference; it is not the product surface.
+The application surface is a structured HTTP API and a single-page React
+console. The earlier Streamlit research UI has been retired; its supported analyst
+workflows are provided by the console.
 
 ## 2. Repository layout
 
@@ -57,10 +57,7 @@ scripts/pipeline|training|evaluation|diagnostics|legacy   research pipeline
 tests/                      Python tests for streaming, SHAP artifacts, metrics
 Models/                     model runs, recorded summaries and reports
 reports/                    evaluation and analyst-facing research reports
-sentinelx_dashboard.py      preserved Streamlit research dashboard
-sentinelx_shap_dashboard.py preserved SHAP artifact loader/view helpers
-.quarantine/                reversible retirement of V1/V2 artifacts
-SENTINELX_MASTER_AUDIT.md   Phase 1 codebase audit and roadmap
+SENTINELX_FINAL_IMPLEMENTATION_REPORT.md final implementation summary
 VERIFICATION_REPORT.md      what was executed, with results and gaps
 FEATURE_STATUS.md           implemented / partial / planned checklist
 ```
@@ -103,9 +100,8 @@ cd backend && ../.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 
 ### 3.3 Research pipeline (unchanged)
 
 ```bash
-python -m pip install -r requirements.txt      # includes torch, shap, streamlit
-PYTHONPATH=src python -m pytest tests          # metrics/streaming/SHAP tests
-streamlit run sentinelx_dashboard.py           # legacy dashboard (needs artifacts)
+python -m pip install -r requirements.txt      # model training and SHAP research dependencies
+PYTHONPATH=src python -m pytest tests          # metrics and streaming tests
 ```
 
 ## 4. Configuration
@@ -183,8 +179,9 @@ Recorded held-out test comparison (31,406 sequences, standardized model space):
 - Metrics are in preprocessed model feature space, not raw units.
 
 Version separation is enforced: V3 uses 209 features and
-`sentinelx_standard_scaler_v3.joblib`; V2/V1 used 212 features and are
-quarantined. Runs are never blended.
+`sentinelx_standard_scaler_v3.joblib`; V2/V1 used 212 features and have been
+retired from the working tree. Their historical commits remain available in Git.
+Runs are never blended.
 
 ## 7. Model improvement work added here
 
@@ -208,8 +205,8 @@ than reported with fabricated results.
 ## 8. Testing
 
 ```bash
-# research metrics / streaming / SHAP helpers
-.venv/bin/python -m pytest                 # 50 tests
+# research metrics and streaming tests
+.venv/bin/python -m pytest                 # research package tests
 
 # backend API + services
 cd backend && ../.venv/bin/python -m pytest   # 24 tests
@@ -220,8 +217,7 @@ cd frontend && npm run build
 
 `tests/test_v3_edge_cases.py` and `tests/test_v3_integration.py` are manual
 end-to-end scripts (they execute at import and need `Datasets/` plus
-`best_model.pt`); they are excluded from automatic collection and can be run
-directly once artifacts exist.
+`best_model.pt`); run them directly once artifacts exist.
 
 ## 9. Limitations
 
@@ -235,12 +231,12 @@ directly once artifacts exist.
   reference annotations.
 - MITRE ATT&CK mappings are contextual candidates for dataset labels, not
   per-observation classifications.
-- The quarantine directory keeps retired V1/V2 code for reproducibility; it is not
-  executed by the application.
+- Retired V1/V2 implementation files were removed from the working tree after
+dependency review; their historical commits remain available in Git.
 
 ## 10. Documentation
 
-- `SENTINELX_MASTER_AUDIT.md` — Phase 1 audit, defects, risk register, roadmap
+- `SENTINELX_FINAL_IMPLEMENTATION_REPORT.md` — final implementation summary
 - `VERIFICATION_REPORT.md` — commands executed and their exact results/gaps
 - `FEATURE_STATUS.md` — implemented / partial / planned checklist
 - `reports/` — research evaluation reports retained from the original pipeline

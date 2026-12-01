@@ -48,7 +48,7 @@ def list_models(request: Request, store: ArtifactStore = Depends(get_store), set
         "limitations": [
             "Only runs with a config.json are registered.",
             "Checkpoints are git-ignored; a registered run may have recorded metrics without a local checkpoint.",
-            "V1/V2 (212-feature) runs are retained under .quarantine and are not registered as production candidates.",
+            "V1/V2 (212-feature) runs are retired and are not registered as production candidates.",
         ],
     }
 
