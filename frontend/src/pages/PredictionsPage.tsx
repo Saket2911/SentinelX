@@ -8,6 +8,7 @@ import {
   DistributionChart,
   HorizonErrorChart,
   QuantileCurve,
+  ThresholdTrendChart,
 } from "../components/Charts";
 import { MetricGrid } from "../components/Metric";
 import { PageHeader, Panel } from "../components/Panel";
@@ -59,6 +60,15 @@ export function PredictionsPage() {
       index: point.index,
       actual: point.actual,
       predicted: point.predicted,
+    })) ?? [];
+
+  // Without a selected feature the API returns no actual/predicted pair, but it
+  // still reports each state's mean absolute residual. Plot that instead of an
+  // empty frame so the default view is meaningful.
+  const residualData =
+    series.data?.points.map((point) => ({
+      index: point.step ?? point.index,
+      residual: point.residual,
     })) ?? [];
 
   const distribution = data.error_distribution
@@ -168,7 +178,7 @@ export function PredictionsPage() {
           </div>
           {series.error ? (
             <ErrorState message={series.error} onRetry={series.reload} />
-          ) : chartData.length ? (
+          ) : feature && chartData.length ? (
             <>
               <CompareChart data={chartData} />
               <div className="legend" style={{ marginTop: 8 }}>
@@ -178,6 +188,20 @@ export function PredictionsPage() {
                 </span>
                 <span className="legend-item">
                   <span className="legend-swatch" style={{ background: "#22D3EE" }} /> LSTM forecast
+                </span>
+              </div>
+            </>
+          ) : !feature && residualData.length ? (
+            <>
+              <ThresholdTrendChart data={residualData} threshold={calibration.threshold} />
+              <div className="legend" style={{ marginTop: 8 }}>
+                <span className="legend-item">
+                  <span className="legend-swatch" style={{ background: "#F59E0B" }} /> Mean absolute
+                  next-state residual
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch" style={{ background: "#EF4444" }} /> Frozen review
+                  threshold
                 </span>
               </div>
             </>
