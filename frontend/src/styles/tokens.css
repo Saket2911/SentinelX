@@ -1,0 +1,47 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #090e18;
+  --bg-elevated: #0d1421;
+  --surface: #111b2a;
+  --surface-raised: #172235;
+  --surface-hover: #1c2a40;
+  --border: #253249;
+  --border-strong: #33445f;
+
+  /* Text */
+  --text: #e6edf7;
+  --text-secondary: #91a0b7;
+  --text-muted: #65748b;
+  --text-inverse: #06101f;
+
+  /* Accents (meaning stays fixed across the app) */
+  --accent: #3b82f6;
+  --accent-strong: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-line: rgba(59, 130, 246, 0.42);
+  --info: #22d3ee;
+  --info-soft: rgba(34, 211, 238, 0.12);
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.12);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --purple: #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.12);
+  --neutral-soft: rgba(145, 160, 183, 0.1);
+
+  /* Type */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
+
+  /* Geometry */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 10px 28px rgba(0, 0, 0, 0.28);
+  --sidebar-width: 252px;
+  --topbar-height: 58px;
+}
