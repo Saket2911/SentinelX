@@ -205,7 +205,7 @@ than reported with fabricated results.
 ## 8. Testing
 
 ```bash
-# research metrics / streaming / SHAP helpers
+# research metrics and streaming tests
 .venv/bin/python -m pytest                 # research package tests
 
 # backend API + services
