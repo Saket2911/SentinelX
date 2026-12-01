@@ -206,7 +206,7 @@ than reported with fabricated results.
 
 ```bash
 # research metrics / streaming / SHAP helpers
-.venv/bin/python -m pytest                 # 50 tests
+.venv/bin/python -m pytest                 # research package tests
 
 # backend API + services
 cd backend && ../.venv/bin/python -m pytest   # 24 tests

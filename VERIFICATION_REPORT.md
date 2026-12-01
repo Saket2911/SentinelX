@@ -1,8 +1,8 @@
 # SentinelX — Verification Report
 
 Environment: Linux container, Python 3.12.3, Node 26.13.0, 2 vCPU, 3 GB RAM.
-Repository: branch `feature/shap-dashboard-integration` @ `a1048ac`, plus the
-work described in `SENTINELX_MASTER_AUDIT.md`.
+Historical verification snapshot: branch `feature/shap-dashboard-integration` @ `a1048ac`.
+It predates the repository cleanup and is not a test result for this cleanup branch.
 
 Nothing in this report is copied from an earlier run: every command below was
 executed on the delivered tree, and every failure/limitation is listed as such.
