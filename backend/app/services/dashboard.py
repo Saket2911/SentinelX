@@ -212,7 +212,9 @@ def overview(store: ArtifactStore, database: Database, run_id: str) -> dict[str,
             "label": "Recorded research artifacts",
             "detail": str(run.directory),
         },
+
         "availability": network["availability"],
+
         "status": {
             "posture": posture,
             "headline": headline,
@@ -222,13 +224,19 @@ def overview(store: ArtifactStore, database: Database, run_id: str) -> dict[str,
             "threshold": calibration.threshold,
             "threshold_source": calibration.threshold_source,
         },
+
+
         "metrics": metrics,
         "activity_series": network.get("activity_series") or [],
         "label_distribution": network.get("label_distribution") or [],
+
+        
         "model_health": {
             **model,
             "calibration": calibration.as_dict(),
         },
+
+
         "prediction_quality": prediction_quality,
         "dataset_status": {
             "artifacts": [
@@ -243,6 +251,8 @@ def overview(store: ArtifactStore, database: Database, run_id: str) -> dict[str,
             "dataset_directory": str(store.datasets_dir),
             "label_coverage": store.label_coverage(),
         },
+
+
         "system_health": system_health,
         "recent_events": event_page["events"],
         "event_summary": event_summary,
