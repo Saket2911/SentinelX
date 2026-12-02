@@ -59,6 +59,7 @@ export function DashboardPage() {
       <div className={`notice ${postureTone}`}>
         <span className="notice-icon">◉</span>
         <div>
+        
           <strong>{data.status.headline}</strong>
           <div>{data.status.detail}</div>
           <div className="small muted" style={{ marginTop: 4 }}>
